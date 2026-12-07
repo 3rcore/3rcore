@@ -19,7 +19,7 @@ const members = [
   { id: 6, name: "Angella", role: "Project Manager", image: "/images/Equipo/Angella.webp", area: "commercial" },
 
   // BRANDING
-  // Odeth no se repite aquí: aparece más abajo, en Web development & IT.
+  // Odeth no se repite aquí: aparece más abajo, al final de Web development & IT.
   { id: 8, name: "Nadia", role: "Brand Manager", image: "/images/Equipo/Nadia.webp", area: "branding" },
   { id: 9, name: "Elizabeth", role: "Creative Design Supervisor", image: "/images/Equipo/Elizabeth.webp", area: "branding" },
   { id: 10, name: "Tania", role: "Brand Designer", image: "/images/Equipo/novo.webp", area: "branding" },
@@ -32,6 +32,7 @@ const members = [
   { id: 15, name: "Valentina", role: "Content Media Creator", image: "/images/Equipo/Valentina.webp", area: "social media" },
   { id: 16, name: "Nicole", role: "Content Manager", image: "/images/Equipo/Nicole.webp", area: "social media" },
   { id: 17, name: "Claudia", role: "Content Manager", image: "/images/Equipo/Claudia.webp", area: "social media" },
+  { id: 35, name: "Jackelyne", role: "Content Manager", image: "/images/Equipo/Jackelyne.webp", area: "social media" },
   { id: 34, name: "Luis Fernando", role: "Google Paid Media", image: "/images/Equipo/Luis_Fernando.webp", area: "social media" },
 
   // DESIGN MULTIMEDIA
@@ -44,15 +45,18 @@ const members = [
   { id: 24, name: "Sofia", role: "Film Maker & Designer", image: "/images/Equipo/Sofia.webp", area: "design multimedia" },
   { id: 25, name: "Stefany", role: "Film Maker & Designer", image: "/images/Equipo/Stefany.webp", area: "design multimedia" },
   { id: 26, name: "Karol", role: "Film Maker & Designer", image: "/images/Equipo/Karol.webp", area: "design multimedia" },
+  { id: 36, name: "Luis", role: "Multimedia Designer", image: "/images/Equipo/Luis-multimedia.webp", area: "design multimedia" },
 
   // WEB DEVELOPMENT & IT
   { id: 27, name: "Fabián", role: "Diseñador Web UI/UX", image: "/images/Equipo/Fabian.webp", area: "Web development & IT" },
-  { id: 28, name: "Odeth", role: "Web Designer", image: "/images/Equipo/Odeth.webp", area: "Web development & IT" },
-  { id: 29, name: "Josué", role: "Web Developer", image: "/images/Equipo/josue-1.webp", area: "Web development & IT" },
+  { id: 37, name: "Akemi", role: "Web Design Assistant", image: "/images/Equipo/Akemi.webp", area: "Web development & IT" },
+  { id: 29, name: "Josué", role: "Software Engineer", image: "/images/Equipo/josue-1.webp", area: "Web development & IT" },
   { id: 30, name: "Marx", role: "Software Engineer", image: "/images/Equipo/Marxs.webp", area: "Web development & IT" },
   { id: 31, name: "Aymar", role: "Software Engineer", image: "/images/Equipo/Aymar.webp", area: "Web development & IT" },
   { id: 32, name: "Jose", role: "Seo Manager", image: "/images/Equipo/jose.webp", area: "Web development & IT" },
   { id: 33, name: "Bob", role: "AI - Software Engineer Agent", image: "/images/Equipo/bob.webp", area: "Web development & IT" },
+  // Odeth va al final de Web development & IT.
+  { id: 28, name: "Odeth", role: "Web Designer", image: "/images/Equipo/Odeth.webp", area: "Web development & IT" },
 ];
 
 export default function Team() {

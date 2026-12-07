@@ -31,6 +31,9 @@ function withTrailingSlashVariants(rules: Redirect[]): Redirect[] {
 }
 
 const nextConfig: NextConfig = {
+  // Solo para el paquete del hosting Node.js (cPanel): `BUILD_STANDALONE=1 next build`
+  // genera .next/standalone/server.js. En Vercel la variable no existe y nada cambia.
+  ...(process.env.BUILD_STANDALONE ? { output: 'standalone' as const } : {}),
   images: {
     // 30-sep-2026. Se agotó la cuota de optimización de imágenes de Vercel:
     // /_next/image respondía 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED)

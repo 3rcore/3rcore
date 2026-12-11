@@ -310,9 +310,15 @@ const EXTRA_A_MITAD: Record<string, Frase> = {
   },
   // 30-oct-2026. Plan frente a Media Lab: la home (/es) es la página de «agencia de marketing
   // digital en Perú» y no recibía enlaces desde los posts que comparan agencias.
+  // 11-dic-2026. Desde el 16-nov Google muestra este listado (pos. 55, 0 clics) para
+  // «agencia de marketing digital (en) lima» y la landing de Lima pasó de ~175 a ~45
+  // impresiones por semana. El enlace con esa ancla le devuelve la consulta local.
   'mejores-agencias-de-marketing-digital': {
-    enlaces: [{ href: '/es', ancla: 'agencia de marketing digital en Perú' }],
-    html: `<p>Si estás comparando, cómo trabajamos en 3R Core como <a href="/es">agencia de marketing digital en Perú</a> —servicios, precios publicados y reseñas de Google— lo tienes en nuestra página principal.</p>`,
+    enlaces: [
+      { href: '/es', ancla: 'agencia de marketing digital en Perú' },
+      { href: '/es/agencia-marketing-digital-lima', ancla: 'agencia de marketing digital en Lima' },
+    ],
+    html: `<p>Si estás comparando, cómo trabajamos en 3R Core como <a href="/es">agencia de marketing digital en Perú</a> —servicios, precios publicados y reseñas de Google— lo tienes en nuestra página principal. Y si tu negocio está en Lima, la oficina en La Molina, la inversión mensual de referencia y las preguntas frecuentes están en <a href="/es/agencia-marketing-digital-lima">agencia de marketing digital en Lima</a>.</p>`,
   },
   // 16-nov-2026. «agencia de marketing integral» (120 impr., pos. 15) cae en este
   // post; el enlace con esa ancla pasa la señal a la página principal. La frase

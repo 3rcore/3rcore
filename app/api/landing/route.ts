@@ -2,7 +2,8 @@ import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
 import { readAttribution } from '@/lib/attribution';
 import { postLeadToPanel } from '@/lib/panel-lead';
-import { guardarEnCrm } from '@/lib/crm-lead';
+import { guardarEnCrmConId } from '@/lib/crm-lead';
+import { agendaPara } from '@/lib/agenda-servidor';
 import { companyLeadEmail, companyLeadLang, companyLeadSubject, leadReplyEmail } from '@/lib/email-templates';
 
 // Registra el lead en el panel (CRM) a través del endpoint público del panel.
@@ -54,9 +55,9 @@ export async function POST(request: Request) {
     // Guarda el lead en el panel/CRM antes de enviar los correos.
     // consentimiento_publicidad: casilla opcional de comunicaciones por correo, true solo si se marcó.
     // En paralelo: panel anterior + CRM propio (crm.3rcore.com, MySQL).
-    await Promise.all([
+    const [, leadId] = await Promise.all([
       saveLeadToPanel({ nombre, apellido, email, telefono, mensaje, website, attribution: readAttribution(request, 'landing'), consentimiento_publicidad: consentimiento_publicidad === true }),
-      guardarEnCrm(request, 'landing', {
+      guardarEnCrmConId(request, 'landing', {
         formulario: `Landing ${website}`,
         nombre, empresa: apellido, email, telefono,
         servicio: servicioTxt === 'No especificado' ? undefined : servicioTxt,
@@ -92,7 +93,8 @@ export async function POST(request: Request) {
 
     if (result.error) throw new Error(result.error.message);
 
-    return NextResponse.json({ success: true, data: result.data });
+    // Paso siguiente en la web: Calendly de Karla (web/SEO) o Mafer (social/branding).
+    return NextResponse.json({ success: true, data: result.data, agenda: agendaPara(servicioTxt === 'No especificado' ? '' : servicioTxt, leadId || null) });
 
   } catch (error) {
     console.error('Error en /api/landing:', error);

@@ -13,6 +13,7 @@ import ParticlesBackground from "@/components/ui/AnimatedBackground";
 import WhatsAppBtn from "@/components/ui/WhatsAppBtn";
 import CustomCursor from "@/components/ui/CustomCursor";
 import WhatsAppLeadGate from "@/components/global/WhatsAppLeadGate";
+import AgendaCalendly from "@/components/global/AgendaCalendly";
 import AttributionCapture from "@/components/global/AttributionCapture";
 import WTrack from "@/components/global/WTrack";
 import { TEL_MAIN } from "@/lib/contact";
@@ -682,6 +683,9 @@ export default async function RootLayout({
                 WhatsApp ANTES de abrir el chat. Ver el comentario del
                 componente para el porqué. */}
             <WhatsAppLeadGate />
+            {/* Después de cada formulario (contacto o WhatsApp): Calendly de
+                Karla o Mafer según el servicio, y la cita al CRM (lib/agenda.ts). */}
+            <AgendaCalendly />
             <AttributionCapture />
             <WTrack />
             {/* Cursor con los colores de 3R Core (solo con mouse) */}

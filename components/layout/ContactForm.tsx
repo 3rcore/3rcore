@@ -5,6 +5,7 @@ import ConsentCheckbox, { useMarketingConsentCopy } from "@/components/ui/Consen
 
 import { useEffect, useRef, useState } from "react";
 import { trackConversion } from "@/lib/track";
+import { abrirAgenda, leerAgenda } from "@/lib/agenda";
 import { useTranslations, useLocale } from "next-intl"
 
 /**
@@ -108,6 +109,16 @@ const ContactForm = ({ compact = false }: { compact?: boolean }) => {
       if (response.ok) {
         setStatus({ type: "success", message: MSG.ok });
         formEl.reset();
+        // Siguiente paso: elegir día y hora en el Calendly de Karla (web/SEO)
+        // o Mafer (social/branding). La cita se guarda sola en el CRM.
+        abrirAgenda({
+          agenda: await leerAgenda(response),
+          servicio: data.servicio,
+          nombre: data.nombre,
+          email: data.email,
+          telefono: data.telefono,
+          resumen: [data.servicio && `Servicio: ${data.servicio}`, data.apellido && `Empresa: ${data.apellido}`, data.mensaje].filter(Boolean).join(' · '),
+        });
         // Lead medible en GA4/GTM (antes el formulario era invisible en Analytics).
         if (typeof window !== 'undefined') {
           (window as any).dataLayer = (window as any).dataLayer || [];

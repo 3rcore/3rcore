@@ -60,10 +60,21 @@ export async function guardarEnCrm(
   datos: Record<string, unknown> = {},
   correos: CorreoCrm[] = [],
 ): Promise<boolean> {
+  return (await guardarEnCrmConId(request, tipo, lead, datos, correos)) !== null;
+}
+
+/** Igual que guardarEnCrm, pero devuelve el id del lead en el CRM (o null si no se guardó). */
+export async function guardarEnCrmConId(
+  request: Request,
+  tipo: TipoLeadCrm,
+  lead: LeadCrm,
+  datos: Record<string, unknown> = {},
+  correos: CorreoCrm[] = [],
+): Promise<number | null> {
   const clave = process.env.CRM_INGEST_KEY;
   if (!clave) {
     console.error('CRM: falta CRM_INGEST_KEY, el formulario no se guardó en crm.3rcore.com', tipo);
-    return false;
+    return null;
   }
 
   let atribucion: Record<string, unknown> | null = null;
@@ -108,12 +119,65 @@ export async function guardarEnCrm(
       signal: ctl.signal,
     });
     const d = await r.json().catch(() => null);
-    if (r.ok && d && d.ok === true) return true;
+    if (r.ok && d && d.ok === true) return typeof d.id === 'number' && d.id > 0 ? d.id : 0;
     console.error('CRM no confirmó el lead', tipo, r.status, d ? JSON.stringify(d).slice(0, 200) : 'sin JSON');
   } catch (e) {
     console.error('CRM: fallo al guardar el lead', tipo, e);
   } finally {
     clearTimeout(t);
   }
-  return false;
+  return null;
+}
+
+/** 11-dic-2026. Reunión agendada en Calendly después de un formulario (crm.3rcore.com/api/cita.php). */
+export interface CitaCrm {
+  lead_id?: number | null;
+  responsable: string;
+  verificada: boolean;
+  inicio?: string | null;
+  fin?: string | null;
+  evento_uri: string;
+  invitado_uri: string;
+  evento_nombre?: string | null;
+  reunion_url?: string | null;
+  cancelar_url?: string | null;
+  reprogramar_url?: string | null;
+  nombre?: string | null;
+  email?: string | null;
+  telefono?: string | null;
+  servicio?: string | null;
+  origen?: string | null;
+}
+
+const URL_CITA = process.env.CRM_CITA_URL || URL_CRM.replace(/ingesta\.php$/, 'cita.php');
+
+export async function registrarCitaEnCrm(cita: CitaCrm): Promise<number | null> {
+  const clave = process.env.CRM_INGEST_KEY;
+  if (!clave) {
+    console.error('CRM: falta CRM_INGEST_KEY, la cita de Calendly no se guardó', cita.invitado_uri);
+    return null;
+  }
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(URL_CITA, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-CRM-Key': clave,
+        'User-Agent': '3rcore-web/1.0 (+https://3rcore.com)',
+      },
+      body: JSON.stringify({ sitio: '3rcore.com', ...cita }),
+      signal: ctl.signal,
+    });
+    const d = await r.json().catch(() => null);
+    if (r.ok && d && d.ok === true) return typeof d.id === 'number' ? d.id : 0;
+    console.error('CRM no confirmó la cita', r.status, d ? JSON.stringify(d).slice(0, 200) : 'sin JSON');
+  } catch (e) {
+    console.error('CRM: fallo al guardar la cita', e);
+  } finally {
+    clearTimeout(t);
+  }
+  return null;
 }

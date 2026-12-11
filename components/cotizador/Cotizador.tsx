@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { trackConversion } from '@/lib/track'
 import { WA_LEADS, waUrl } from '@/lib/contact'
 import { openWhatsAppNative } from '@/lib/wa-native-open'
+import { abrirAgenda, leerAgenda } from '@/lib/agenda'
 import ConsentCheckbox, { useMarketingConsentCopy } from '@/components/ui/ConsentCheckbox'
 
 /**
@@ -222,8 +223,9 @@ export default function Cotizador({ locale }: { locale: string }) {
     // Lead al panel/CRM (recursos propios). El mensaje NO lleva el precio: solo
     // los servicios elegidos, para que el cliente PIDA la cotización exacta.
     const specs = chosen.join(' + ')
+    let respuesta: Response | null = null
     try {
-      fetch('/api/wa-lead', {
+      respuesta = await fetch('/api/wa-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -234,7 +236,7 @@ export default function Cotizador({ locale }: { locale: string }) {
           consentimiento_publicidad: consentimiento,
         }),
         keepalive: true,
-      }).catch(() => {})
+      })
     } catch { /* best-effort */ }
 
     if (typeof window !== 'undefined') {
@@ -246,8 +248,17 @@ export default function Cotizador({ locale }: { locale: string }) {
     const msg = isEn
       ? `Hi, I'm ${nombre.trim()}. I want to get a quote for: ${specs}. Could you send me the exact quote?`
       : `Hola, soy ${nombre.trim()}. Quiero cotizar: ${specs}. ¿Me pasan la cotización exacta?`
+    // 11-dic-2026. Antes del chat: Calendly de quien atiende lo cotizado
+    // (web/SEO → Karla, redes/branding → Mafer); WhatsApp se abre desde el modal.
     // Sin pasar por el modal global (WhatsAppLeadGate): los datos ya se pidieron aquí.
-    openWhatsAppNative(waUrl(WA_LEADS, msg), '_blank', 'noopener,noreferrer')
+    abrirAgenda({
+      agenda: await leerAgenda(respuesta),
+      servicio: specs,
+      nombre: nombre.trim(),
+      telefono: celular.trim(),
+      resumen: `Cotizador: ${specs}`,
+      despues: () => openWhatsAppNative(waUrl(WA_LEADS, msg), '_blank', 'noopener,noreferrer'),
+    })
     setLoading(false)
   }
 

@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl';
 import { gsap } from 'gsap';
 import { trackConversion } from '@/lib/track';
 import { openWhatsAppNative } from '@/lib/wa-native-open';
+import { abrirAgenda, leerAgenda } from '@/lib/agenda';
 import ConsentCheckbox, { useMarketingConsentCopy } from '@/components/ui/ConsentCheckbox';
 
 const COPY = {
@@ -173,7 +174,7 @@ const WhatsAppBtnLanding = () => {
       event_callback: callback,
     });
   };
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
   
   const message = `
@@ -195,8 +196,9 @@ const WhatsAppBtnLanding = () => {
       // propios, patrón /api/wa-lead) — antes estos datos se perdían si el
       // usuario no completaba el mensaje en WhatsApp.
       const origin = typeof window !== 'undefined' ? window.location.pathname : '';
+      let respuesta: Response | null = null;
       try {
-        fetch('/api/wa-lead', {
+        respuesta = await fetch('/api/wa-lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -207,7 +209,7 @@ const WhatsAppBtnLanding = () => {
             consentimiento_publicidad: consentimiento,
           }),
           keepalive: true,
-        }).catch(() => {});
+        });
       } catch { /* best-effort */ }
 
       // Medición GA4/GTM del clic (antes era invisible en Analytics).
@@ -217,10 +219,21 @@ const WhatsAppBtnLanding = () => {
       // el filtro casi siempre lo deja pasar; lo que corta es el clic sintético.
       trackConversion('whatsapp_click', { wa_phone: phoneNumber, wa_source: origin });
 
-      gtag_report_conversion(whatsappUrl);
+      // 11-dic-2026. Sin URL: el callback de la conversión ya no lleva esta
+      // pestaña a WhatsApp (cerraría el modal de agenda). El chat se abre
+      // desde el botón del modal de Calendly, al agendar o al omitirlo.
+      gtag_report_conversion();
       // Ya se capturó el formulario completo arriba: se abre directo, sin
       // pasar por el interceptor global (WhatsAppLeadGate).
-      openWhatsAppNative(whatsappUrl, '_blank');
+      abrirAgenda({
+        agenda: await leerAgenda(respuesta),
+        servicio: formData.proyecto,
+        nombre: formData.nombre,
+        email: formData.correo,
+        telefono: `${formData.codigoPais} ${formData.numero}`.trim(),
+        resumen: [formData.proyecto, formData.paginaWeb && `Web: ${formData.paginaWeb}`].filter(Boolean).join(' · '),
+        despues: () => openWhatsAppNative(whatsappUrl, '_blank'),
+      });
       
       
       setFormData({

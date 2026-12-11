@@ -2,7 +2,8 @@ import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
 import { readAttribution } from '@/lib/attribution';
 import { postLeadToPanel } from '@/lib/panel-lead';
-import { guardarEnCrm, type CorreoCrm } from '@/lib/crm-lead';
+import { guardarEnCrmConId, type CorreoCrm } from '@/lib/crm-lead';
+import { agendaPara } from '@/lib/agenda-servidor';
 import { destinatariosContacto } from '@/lib/correo-rutas';
 import { companyLeadEmail, companyLeadLang, companyLeadSubject, leadReplyEmail } from '@/lib/email-templates';
 
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
 
     // CRM propio (crm.3rcore.com, MySQL): el lead y a quién se le envió el correo
     // (sección «Enviados»). Se guarda aunque el correo haya fallado.
-    await guardarEnCrm(request, 'contacto', {
+    const leadId = await guardarEnCrmConId(request, 'contacto', {
       formulario: `Formulario web${page ? ` ${page}` : ''}`,
       nombre, empresa: apellido, email, telefono,
       servicio: servicioTxt, mensaje, idioma: locale,
@@ -141,7 +142,8 @@ export async function POST(request: Request) {
 
     if (envio.error) throw new Error(envio.error);
 
-    return NextResponse.json({ success: true, data: envio.data });
+    // Paso siguiente en la web: Calendly de Karla (web/SEO) o Mafer (social/branding).
+    return NextResponse.json({ success: true, data: envio.data, agenda: agendaPara(servicioTxt || (typeof body.servicio_agenda === 'string' ? body.servicio_agenda : ''), leadId || null) });
 
   } catch (error) {
     console.error('Error en /api/contact:', error);

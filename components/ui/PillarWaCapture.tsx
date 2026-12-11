@@ -5,6 +5,7 @@ import ConsentCheckbox, { useMarketingConsentCopy } from '@/components/ui/Consen
 import { WA_LEADS } from '@/lib/contact'
 import { trackConversion } from '@/lib/track'
 import { openWhatsAppNative } from '@/lib/wa-native-open'
+import { abrirAgenda, leerAgenda } from '@/lib/agenda'
 
 /**
  * PillarWaCapture — captura de leads nativa para las páginas pilar (recursos
@@ -64,9 +65,10 @@ export default function PillarWaCapture({ locale, service }: { locale: string; s
     e.preventDefault()
     if (!nombre.trim() || !celular.trim()) return
     setLoading(true)
-    // Lead al panel/CRM (best-effort, no bloquea la apertura del chat).
+    // Lead al panel/CRM (best-effort: si falla, igual se sigue a la agenda y al chat).
+    let respuesta: Response | null = null
     try {
-      fetch('/api/wa-lead', {
+      respuesta = await fetch('/api/wa-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -77,7 +79,7 @@ export default function PillarWaCapture({ locale, service }: { locale: string; s
           consentimiento_publicidad: consentimiento,
         }),
         keepalive: true,
-      }).catch(() => {})
+      })
     } catch { /* best-effort */ }
 
     // Conversión filtrada: ver lib/track.ts (63% de los keyEvents de GA4 eran
@@ -85,11 +87,19 @@ export default function PillarWaCapture({ locale, service }: { locale: string; s
     trackConversion('generate_lead', { lead_source: 'pillar_wa_capture', cta_service: service, page_path: origin }, e.nativeEvent)
     trackConversion('whatsapp_click', { wa_phone: WA_PHONE, wa_source: origin }, e.nativeEvent)
 
-    openWa(
-      locale === 'en'
-        ? `Hi, I'm ${nombre.trim()}. I'm interested in ${service}. ${proyecto.trim()}`.trim()
-        : `Hola, soy ${nombre.trim()}. Me interesa ${service}. ${proyecto.trim()}`.trim()
-    )
+    const msg = locale === 'en'
+      ? `Hi, I'm ${nombre.trim()}. I'm interested in ${service}. ${proyecto.trim()}`.trim()
+      : `Hola, soy ${nombre.trim()}. Me interesa ${service}. ${proyecto.trim()}`.trim()
+    // 11-dic-2026. Antes del chat: Calendly de quien atiende el servicio;
+    // WhatsApp se abre desde el botón del modal de agenda.
+    abrirAgenda({
+      agenda: await leerAgenda(respuesta),
+      servicio: service,
+      nombre: nombre.trim(),
+      telefono: celular.trim(),
+      resumen: [`Servicio: ${service}`, proyecto.trim()].filter(Boolean).join(' · '),
+      despues: () => openWa(msg),
+    })
     setLoading(false)
   }
 

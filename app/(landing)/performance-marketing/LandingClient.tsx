@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { WA_LANDING } from "@/lib/contact";
+import { abrirAgenda, leerAgenda } from "@/lib/agenda";
 import { isHumanInteraction, GTM_TAGGED_EVENTS } from "@/lib/track";
 
 type GtagWindow = Window & {
@@ -338,8 +339,9 @@ export default function LandingClient() {
     const gclid = click.gclid || click.gbraid || click.wbraid || "";
 
     // Guarda en el PANEL propio (recursos propios, sin terceros) antes de abrir el chat.
+    let respuesta: Response | null = null;
     try {
-      await fetch("/api/wa-lead", {
+      respuesta = await fetch("/api/wa-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nombre, celular, proyecto, origin: utm, gclid, consentimiento_publicidad }),
@@ -359,7 +361,16 @@ export default function LandingClient() {
     waDone.current = true;
     setWaSending(false);
     setWaModal(false);
-    try { window.open(url, "_blank", "noopener"); } catch { window.location.href = url; }
+    // 11-dic-2026. Antes del chat: Calendly de Karla (web/SEO) o Mafer
+    // (social/branding); WhatsApp se abre desde el botón del modal de agenda.
+    abrirAgenda({
+      agenda: await leerAgenda(respuesta),
+      servicio: proyecto,
+      nombre,
+      telefono: celular,
+      resumen: proyecto ? `Interés: ${proyecto}` : undefined,
+      despues: () => { try { window.open(url, "_blank", "noopener"); } catch { window.location.href = url; } },
+    });
   };
 
   const toggleMenu = (open: boolean) => {
@@ -410,6 +421,7 @@ export default function LandingClient() {
 
     setSending(true);
     let delivered = false;
+    let respuestaLanding: Response | null = null;
     try {
       const r = await fetch("/api/landing", {
         method: "POST",
@@ -417,6 +429,7 @@ export default function LandingClient() {
         body: JSON.stringify({ nombre, apellido: empresa || "-", email: correo, telefono: celular, mensaje, website: "Landing /performance-marketing", servicio: necesidad, utm, gclid, referrer: ref, consentimiento_publicidad }),
       });
       delivered = r.ok;
+      respuestaLanding = r;
     } catch { /* still confirm to user */ }
     // Evento de conversión (lo usa Google Ads / GA4 vía GTM)
     track("generate_lead", {
@@ -438,6 +451,18 @@ export default function LandingClient() {
 
     setSending(false);
     setSent(true);
+    // 11-dic-2026. WhatsApp ya se abrió arriba (dentro del gesto); aquí, el
+    // Calendly de quien atiende el servicio para dejar la reunión agendada.
+    if (delivered) {
+      abrirAgenda({
+        agenda: await leerAgenda(respuestaLanding),
+        servicio: necesidad,
+        nombre,
+        email: correo,
+        telefono: celular,
+        resumen: [necesidad && `Servicio: ${necesidad}`, empresa && `Empresa: ${empresa}`].filter(Boolean).join(" · "),
+      });
+    }
   };
 
   return (

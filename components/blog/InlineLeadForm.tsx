@@ -1,5 +1,6 @@
 'use client'
 
+import { abrirAgenda, leerAgenda } from '@/lib/agenda'
 import { useRef, useState } from 'react'
 import { trackConversion } from '@/lib/track'
 import ConsentCheckbox, { useMarketingConsentCopy } from '@/components/ui/ConsentCheckbox'
@@ -77,6 +78,8 @@ export default function InlineLeadForm({ slug, service, locale = 'en', getPositi
           // Origen en el propio mensaje (el panel guarda campos fijos): post + posición del CTA.
           mensaje: `${mensaje || (locale === 'en' ? `Asked about ${service} from the article "${slug}".` : `Consulta sobre ${service} desde el artículo "${slug}".`)}\n\nCTA: cta_blog_${pos} · blog_slug: ${slug}`,
           page: `/${locale}/blogs/${slug}`,
+          // Solo para elegir el Calendly (Karla/Mafer); el correo sigue su reparto de siempre.
+          servicio_agenda: service,
           locale,
           // La casilla llega del FormData como "on" o no llega: al panel va boolean.
           consentimiento_publicidad: fd.get('consentimiento_publicidad') === 'on',
@@ -85,6 +88,8 @@ export default function InlineLeadForm({ slug, service, locale = 'en', getPositi
       if (!r.ok) throw new Error('bad_status')
       setState('done')
       trackConversion('generate_lead', { blog_slug: slug, cta_service: service, cta_variant: 'inline_form', cta_position: pos, lead_channel: 'email', locale })
+      // Siguiente paso: agendar en el Calendly de quien atiende ese servicio.
+      abrirAgenda({ agenda: await leerAgenda(r), servicio: service, nombre, email, resumen: [`Servicio: ${service}`, mensaje].filter(Boolean).join(' · ') })
     } catch {
       setState('error')
     }

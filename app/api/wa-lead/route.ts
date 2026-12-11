@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { readAttribution } from '@/lib/attribution';
 import { postLeadToPanel } from '@/lib/panel-lead';
-import { guardarEnCrm } from '@/lib/crm-lead';
+import { guardarEnCrmConId } from '@/lib/crm-lead';
+import { agendaPara } from '@/lib/agenda-servidor';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     ].filter(Boolean).join('\n');
 
     // Solo cuenta si el panel confirmó con JSON ok:true (ver lib/panel-lead.ts).
-    const [ok] = await Promise.all([postLeadToPanel({
+    const [ok, leadId] = await Promise.all([postLeadToPanel({
       nombre,
       telefono: celular,
       email: typeof email === 'string' ? email.trim().slice(0, 200) : '',
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
       consentimiento_publicidad: consentimiento_publicidad === true,
     }),
       // CRM propio (crm.3rcore.com, MySQL), en paralelo con el panel anterior.
-      guardarEnCrm(request, 'whatsapp', {
+      guardarEnCrmConId(request, 'whatsapp', {
         formulario: origin ? `WhatsApp ${origin}` : 'WhatsApp',
         nombre,
         telefono: celular,
@@ -72,7 +73,8 @@ export async function POST(request: Request) {
       }, body),
     ]);
     if (!ok) console.error('LEAD DE WHATSAPP SIN GUARDAR EN EL PANEL', origin);
-    return NextResponse.json({ ok });
+    // Paso siguiente en la web: Calendly de Karla (web/SEO) o Mafer (social/branding).
+    return NextResponse.json({ ok, agenda: agendaPara(servicio || proyecto, leadId || null) });
   } catch {
     return NextResponse.json({ ok: false }, { status: 500 });
   }

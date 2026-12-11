@@ -4,6 +4,7 @@ import { montserrat } from "@/lib/fonts"
 import { useState } from "react"; 
 import { useTranslations, useLocale } from "next-intl"
 import { useRouter } from "next/navigation";
+import { abrirAgenda, leerAgenda } from "@/lib/agenda";
 import ConsentCheckbox, { useMarketingConsentCopy } from "@/components/ui/ConsentCheckbox";
 
 
@@ -54,12 +55,21 @@ const LandingContact = () => {
         body: JSON.stringify({ ...data, consentimiento_publicidad: formData.get('consentimiento_publicidad') === 'on' }),
         headers: { 'Content-Type': 'application/json' },
       });
-      
-        
-        e.currentTarget.reset();
 
+      // (Aquí había un segundo e.currentTarget.reset(): tras el await currentTarget
+      // ya es null y lanzaba un TypeError. El formulario ya se limpió arriba.)
       if (response.ok) {
         setStatus({ type: "success", message: MSG.ok });
+        // 11-dic-2026. Ya en /gracias: agendar en el Calendly de quien atiende el servicio.
+        const txt = (k: string) => (typeof data[k] === 'string' ? (data[k] as string) : '');
+        abrirAgenda({
+          agenda: await leerAgenda(response),
+          servicio: txt('servicio') || 'SEO',
+          nombre: txt('nombre'),
+          email: txt('email'),
+          telefono: txt('telefono') || txt('number'),
+          resumen: [txt('servicio') && `Servicio: ${txt('servicio')}`, txt('mensaje')].filter(Boolean).join(' · '),
+        });
 
         
       } else {

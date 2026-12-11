@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./landing.css";
 import AttributionCapture from "@/components/global/AttributionCapture";
 import WTrack from "@/components/global/WTrack";
+import AgendaCalendly from "@/components/global/AgendaCalendly";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -65,6 +66,8 @@ export default function LandingRootLayout({
       <body suppressHydrationWarning={true}>
         <AttributionCapture />
         <WTrack />
+        {/* Calendly de Karla/Mafer después del formulario de WhatsApp (lib/agenda.ts). */}
+        <AgendaCalendly />
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-54VJ6F97"

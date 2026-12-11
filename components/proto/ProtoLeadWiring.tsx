@@ -17,6 +17,7 @@
 import { useEffect } from 'react'
 import { WA_LEADS } from '@/lib/contact'
 import { openWhatsAppNative } from '@/lib/wa-native-open'
+import { abrirAgenda, leerAgenda } from '@/lib/agenda'
 
 function readGclid(): string {
   try {
@@ -72,8 +73,9 @@ export default function ProtoLeadWiring() {
       const gclid = readGclid()
 
       // Guarda el lead en el panel ANTES de abrir el chat (best-effort).
+      let respuesta: Response | null = null
       try {
-        await fetch('/api/wa-lead', {
+        respuesta = await fetch('/api/wa-lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ nombre, celular, proyecto: servicio, origin, gclid, consentimiento_publicidad, email, empresa, web, consulta }),
@@ -93,9 +95,19 @@ export default function ProtoLeadWiring() {
         '<p class="mini" style="margin:0">Guardamos tus datos y abrimos el chat. Si no se abre solo, ' +
         '<a href="' + waUrl + '" target="_blank" rel="noopener" style="text-decoration:underline">toca aquí</a>.</p>'
 
+      // 11-dic-2026. Antes del chat: Calendly de Karla (web/SEO) o Mafer
+      // (social/branding); WhatsApp se abre desde el botón del modal de agenda.
       // Ya se capturó el formulario data-demo arriba: se abre directo, sin
       // pasar por el interceptor global (WhatsAppLeadGate).
-      openWhatsAppNative(waUrl, '_blank', 'noopener')
+      abrirAgenda({
+        agenda: await leerAgenda(respuesta),
+        servicio,
+        nombre,
+        email,
+        telefono: celular,
+        resumen: [servicio && `Servicio: ${servicio}`, empresa && `Empresa: ${empresa}`, web && `Web: ${web}`, consulta].filter(Boolean).join(' · '),
+        despues: () => openWhatsAppNative(waUrl, '_blank', 'noopener'),
+      })
     }
     forms.forEach((f) => f.addEventListener('submit', onSubmit))
 

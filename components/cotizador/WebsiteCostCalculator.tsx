@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@/i18n/routing'
 import ConsentCheckbox from '@/components/ui/ConsentCheckbox'
+import { abrirAgenda, leerAgenda } from '@/lib/agenda'
 
 /**
  * Calculadora de coste de una web para /en/website-cost-calculator (28-sep-2026).
@@ -178,6 +179,17 @@ export default function WebsiteCostCalculator() {
         ;(window as any).dataLayer.push({ event: 'generate_lead', lead_source: 'website_cost_calculator', page_path: '/en/website-cost-calculator' })
       }
       setSent(true)
+      // 11-dic-2026. Siguiente paso: agendar la llamada en el Calendly de Karla (web).
+      if (!honey) {
+        abrirAgenda({
+          agenda: await leerAgenda(res),
+          servicio: 'Website',
+          nombre: name.trim(),
+          email: email.trim() || undefined,
+          telefono: phone.trim(),
+          resumen: `Website cost calculator: ${specs}`,
+        })
+      }
     } catch {
       setError('Something went wrong sending your details. Please try again, or use the quote page below.')
     } finally {

@@ -44,6 +44,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocale } from 'next-intl'
 import { trackConversion } from '@/lib/track'
 import { openWhatsAppNative } from '@/lib/wa-native-open'
+import { abrirAgenda, leerAgenda } from '@/lib/agenda'
 import ConsentCheckbox, { useMarketingConsentCopy } from '@/components/ui/ConsentCheckbox'
 
 const DEDUP_KEY = '3r_wa_lead'
@@ -216,8 +217,9 @@ export default function WhatsAppLeadGate() {
 
     // Guarda el lead en el panel/CRM (mismo endpoint que PillarWaCapture,
     // WhatsAppBtnLanding y ProtoLeadWiring) ANTES de abrir el chat.
+    let respuesta: Response | null = null
     try {
-      await fetch('/api/wa-lead', {
+      respuesta = await fetch('/api/wa-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -239,7 +241,18 @@ export default function WhatsAppLeadGate() {
     trackConversion('whatsapp_click', { wa_phone: pending.phone, wa_source: pending.origin }, e.nativeEvent)
 
     writeDedup(nombre.trim(), celular.trim())
-    openWhatsAppNative(waUrl, pending.targetWin, pending.features)
+    // 11-dic-2026. Antes del chat: agendar en el Calendly de Karla (web/SEO) o
+    // Mafer (social/branding). WhatsApp se abre con el botón del modal de
+    // agenda (al agendar o al omitirlo), siempre desde un clic.
+    const { targetWin, features } = pending
+    abrirAgenda({
+      agenda: await leerAgenda(respuesta),
+      servicio,
+      nombre: nombre.trim(),
+      telefono: celular.trim(),
+      resumen: [`Servicio: ${servicio}`, mensaje.trim()].filter(Boolean).join(' · '),
+      despues: () => openWhatsAppNative(waUrl, targetWin, features),
+    })
 
     setLoading(false)
     sending.current = false

@@ -130,6 +130,9 @@ const nextConfig: NextConfig = {
       { source: '/blogs/cuanto-cuesta-pagina-web-peru-2026', destination: '/es/cuanto-cuesta-una-pagina-web-en-peru', statusCode: 301 },
       { source: '/es/blogs/cuanto-cuesta-crear-una-pagina-web-en-peru-este-ano', destination: '/es/cuanto-cuesta-una-pagina-web-en-peru', statusCode: 301 },
       { source: '/blogs/cuanto-cuesta-crear-una-pagina-web-en-peru-este-ano', destination: '/es/cuanto-cuesta-una-pagina-web-en-peru', statusCode: 301 },
+      // 7-dic-2026: /us/… daba 404 con 122 impresiones en GSC; se parcheó a mano
+      // en el routes-manifest del servidor y aquí queda para que un build no lo borre.
+      { source: '/us/blogs/cuanto-cuesta-crear-una-pagina-web-en-peru-este-ano', destination: '/es/cuanto-cuesta-una-pagina-web-en-peru', permanent: true },
       { source: '/es/blogs/cuanto-cuesta-una-pagina-web-en-peru-en-2026-precios-reales', destination: '/es/cuanto-cuesta-una-pagina-web-en-peru', statusCode: 301 },
       { source: '/blogs/cuanto-cuesta-una-pagina-web-en-peru-en-2026-precios-reales', destination: '/es/cuanto-cuesta-una-pagina-web-en-peru', statusCode: 301 },
 

@@ -8,6 +8,8 @@ import gsap from "gsap";
 import { Link, usePathname } from "@/i18n/routing";
 import { useTranslations, useLocale } from "next-intl";
 import { isIndexableIn } from "@/lib/indexableRoutes";
+import { WA_LEADS, TEL_MAIN } from "@/lib/contact";
+import { trackConversion } from "@/lib/track";
 
 const Navbar = () => {
   const t = useTranslations("Navbar");
@@ -205,15 +207,6 @@ const Navbar = () => {
     "/servicios/web-development",
     "/tiendas-virtuales-lima",
   ];
-  // 13-sep-2026. Plan Perú: Google Ads y Posicionamiento SEO van al frente y del
-  // resto del catálogo solo quedan Desarrollo web, Social Media y Branding.
-  const ES_SERVICES: AppPathname[] = [
-    "/servicios/google-ads",
-    "/posicionamiento-seo",
-    "/servicios/web-development",
-    "/servicios/socialmedia",
-    "/servicios/branding",
-  ];
   // 28-ago-2026. Las páginas ancla de cada mercado estaban con UN solo enlace
   // interno en todo el sitio y las tres seguían "Descubiertas: actualmente sin
   // indexar" dieciséis días después de publicarse. Colgar del menú es lo que
@@ -240,9 +233,28 @@ const Navbar = () => {
   };
   const pickServices = (hrefs: AppPathname[]) =>
     hrefs.map((h) => ALL_SERVICES.find((s) => s.href === h)!);
+  // 9-dic-2026. Piero Roque: 3R Core en Perú es «full agencia de marketing»,
+  // como su competencia SEO (flamacreators.com). El desplegable de /es enseña
+  // el catálogo completo; antes solo salían cinco servicios.
+  const ES_FULL_SERVICES: { href: AppPathname; label: string }[] = [
+    { href: "/servicios/google-ads", label: "Google Ads" },
+    { href: "/posicionamiento-seo", label: "Posicionamiento SEO" },
+    { href: "/servicios/meta-ads", label: "Meta Ads" },
+    { href: "/servicios/tiktok-ads", label: "TikTok Ads" },
+    { href: "/servicios/socialmedia", label: "Social Media" },
+    { href: "/servicios/branding", label: "Branding" },
+    { href: "/servicios/web-development", label: "Desarrollo web" },
+    { href: "/tiendas-virtuales-lima", label: "Tiendas virtuales" },
+    { href: "/servicios/ugc", label: "Contenido UGC" },
+    { href: "/servicios/influencer-marketing", label: "Influencer marketing" },
+    { href: "/servicios/relaciones-publicas", label: "Relaciones públicas" },
+    { href: "/servicios/email-marketing", label: "Email marketing" },
+    { href: "/servicios/posicionamiento-ia", label: "Posicionamiento en IA" },
+    { href: "/servicios", label: "Todos los servicios" },
+  ];
   const services =
     currentLocale === "es"
-      ? pickServices(ES_SERVICES)
+      ? ES_FULL_SERVICES
       : [
           ...pickServices(currentLocale === "en" ? EN_SERVICES : US_SERVICES),
           ...(MARKET_ANCHORS[currentLocale] ?? []),
@@ -250,7 +262,7 @@ const Navbar = () => {
 
   // '/servicios#servicios' y '#contacto' no son rutas: el primero se separa
   // en pathname + hash y el segundo es un ancla de la misma página.
-  const links: { name: string; href: AppPathname; hash?: string; isServices?: boolean; isContact?: boolean }[] = [
+  const links: { name: string; href: AppPathname; hash?: string; isServices?: boolean; isContact?: boolean; isAgendar?: boolean }[] = [
     { name: t("nav.home"), href: "/" },
     { name: t("nav.about us"), href: "/nosotros" },
     { name: t("nav.services"), href: "/servicios", hash: "#servicios", isServices: true },
@@ -268,25 +280,30 @@ const Navbar = () => {
   // Menú lateral del rediseño de Aymar (aprobado por el cliente, ago-2026).
   // Los textos van fijos en español a propósito (este menú solo se monta en el
   // mercado peruano); /en y /us conservan su propio menú.
-  // 13-sep-2026. Plan Perú de 3R Core (Piero Roque): Google Ads y
-  // Posicionamiento SEO suben a primer nivel y lo demás se agrupa bajo
-  // «Servicios» (Desarrollo web, Social Media, Branding). Precios no va en el
-  // menú: no se publican montos. Tiendas virtuales y Casos de éxito salen del
-  // menú; sus páginas siguen publicadas.
+  // 9-dic-2026. Piero Roque pidió el menú de flamacreators.com: Nosotros,
+  // Servicios, Portafolio, Metodología, Blog, Agendar y Contacto, con WhatsApp,
+  // redes, teléfono y correo debajo. Portafolio = casos de éxito y Metodología =
+  // la sección «Cómo trabajamos» de /nosotros (contenido que ya existía).
   const ES_SIDE_LINKS: typeof links = [
-    { name: "INICIO", href: "/" },
     { name: "NOSOTROS", href: "/nosotros" },
-    { name: "GOOGLE ADS", href: "/servicios/google-ads" },
-    { name: "POSICIONAMIENTO SEO", href: "/posicionamiento-seo" },
     { name: "SERVICIOS", href: "/servicios", isServices: true },
+    { name: "PORTAFOLIO", href: "/casos-de-exito" },
+    { name: "METODOLOGÍA", href: "/nosotros", hash: "#metodo" },
     { name: "BLOG", href: "/blogs" },
-    { name: "CONTÁCTANOS", href: "/", hash: "#contacto", isContact: true },
+    { name: "AGENDAR", href: "/", isAgendar: true },
+    { name: "CONTACTO", href: "/", hash: "#contacto", isContact: true },
   ];
-  const ES_SIDE_SUBLINKS: { href: AppPathname; label: string }[] = [
-    { href: "/servicios/web-development", label: "DESARROLLO WEB" },
-    { href: "/servicios/socialmedia", label: "SOCIAL MEDIA" },
-    { href: "/servicios/branding", label: "BRANDING" },
-  ];
+  const ES_SIDE_SUBLINKS = ES_FULL_SERVICES.map((sv) => ({ ...sv, label: sv.label.toUpperCase() }));
+  const waUrl = (msg: string) => `https://wa.me/${WA_LEADS}?text=${encodeURIComponent(msg)}`;
+  const WA_AGENDAR = "Hola vengo de la página web, quiero agendar una reunión.";
+  const WA_ESCRIBIR = "Hola vengo de la página web, quiero información sobre sus servicios.";
+  const trackWa = (e: React.MouseEvent<HTMLAnchorElement>, origen: string) => {
+    trackConversion(
+      "whatsapp_click",
+      { wa_phone: WA_LEADS, wa_source: `${window.location.pathname} (${origen})` },
+      e.nativeEvent
+    );
+  };
   // /us: mismo menú que Perú pero con el catálogo de tres servicios de ese
   // mercado (pedido del cliente, 20-ago) — sin desplegable de marketing ni
   // casos de éxito, que solo existen en /es. El orden es el que dictó el
@@ -581,7 +598,7 @@ const Navbar = () => {
                       {/* Services dropdown */}
                       <div
                         className={`overflow-hidden transition-all ease-in-out ${
-                          mobileServicesOpen ? "max-h-96 opacity-100 py-2" : "max-h-0 opacity-0 py-0"
+                          mobileServicesOpen ? "max-h-[48rem] opacity-100 py-2" : "max-h-0 opacity-0 py-0"
                         }`}
                         style={{ transitionDuration: "350ms" }}
                       >
@@ -608,9 +625,24 @@ const Navbar = () => {
                         </div>
                       </div>
                     </div>
+                  ) : link.isAgendar ? (
+                    <a
+                      href={waUrl(WA_AGENDAR)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => { trackWa(e, "menu agendar"); setIsOpen(false); }}
+                      className={`block ${sideItemSize} font-bold tracking-tight text-white border-b border-white/20 relative transition-all duration-500 transform
+                        ${isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"}
+                        hover:text-white hover:pl-4
+                      `}
+                      style={{ transitionDelay: `${150 + index * sideDelayStep}ms` }}
+                    >
+                      <span className="absolute top-0 left-0 w-0 h-full z-[-1] transition-all duration-500 group-hover:w-full bg-gradient-to-r from-[rgba(156,39,176,0.25)] to-[rgba(233,30,99,0.25)]" />
+                      {link.name}
+                    </a>
                   ) : (
                     <Link
-                      href={link.href}
+                      href={(link.hash && !link.isContact ? { pathname: link.href, hash: link.hash } : link.href) as React.ComponentProps<typeof Link>["href"]}
                       onClick={(e) => {
                         if (link.isContact) {
                           scrollToContact(e);
@@ -632,6 +664,32 @@ const Navbar = () => {
                 </li>
               ))}
             </ul>
+
+            {currentLocale === "es" && (
+              <div
+                className={`mt-10 flex flex-col items-start gap-5 transition-all duration-700 delay-500 transform ${
+                  isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+                }`}
+              >
+                <a
+                  href={waUrl(WA_ESCRIBIR)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => { trackWa(e, "menu boton"); setIsOpen(false); }}
+                  className="inline-flex items-center justify-center min-h-[48px] px-8 rounded-full font-bold text-sm text-white bg-gradient-to-r from-[#9C27B0] to-[#FF1A55] hover:opacity-90 transition-opacity"
+                >
+                  Escribir por WhatsApp
+                </a>
+                <div className="flex flex-col gap-1">
+                  <a href={`tel:${TEL_MAIN}`} className="text-2xl sm:text-3xl font-bold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+                    +51 987 216 703
+                  </a>
+                  <a href="mailto:info@3rcore.com" className="text-sm text-white/60 hover:text-white transition-colors">
+                    info@3rcore.com
+                  </a>
+                </div>
+              </div>
+            )}
 
             <div
               className={`flex flex-col sm:flex-row justify-between items-start sm:items-center text-[10px] sm:text-xs font-bold tracking-widest text-white/50 mt-12 transition-all duration-700 delay-700 transform ${

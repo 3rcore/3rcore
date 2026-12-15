@@ -33,6 +33,10 @@ const Footer = () => {
           // noindex), que la va a perder al recrawlear.
           { href: '/servicios/google-ads', label: 'Agencia de Google Ads en Lima' },
           { href: '/posicionamiento-seo', label: 'Agencia SEO en Lima' },
+          // 15-dic-2026. Piero: 3R Core es agencia de marketing completa, no solo
+          // Google Ads. El pie de /es no tenía Meta ni TikTok, dos de los 8 servicios.
+          { href: '/servicios/meta-ads', label: 'Agencia de Meta Ads en Lima' },
+          { href: '/servicios/tiktok-ads', label: 'Agencia de TikTok Ads en Lima' },
           { href: '/servicios/web-development', label: tn('services.webDesign') },
           { href: '/servicios/socialmedia', label: tn('services.socialMedia') },
           { href: '/servicios/branding', label: tn('services.branding') },
@@ -250,7 +254,6 @@ const PERU_GUIDES: { href: AppPathname; label: string }[] = [
   { href: '/casos-de-exito', label: 'Casos de éxito' },
   { href: '/cuanto-cuesta-una-pagina-web-en-peru', label: 'Cuánto cuesta una página web' },
   { href: '/cotizar', label: 'Cotizador de páginas web' },
-  { href: '/mejores-agencias-google-ads-lima', label: 'Agencias de Google Ads en Lima' },
   { href: '/diseno-web-restaurantes-lima', label: 'Web para restaurantes' },
   { href: '/agencia-marketing-digital-miraflores', label: 'Marketing digital en Miraflores' },
   { href: '/agencia-seo-arequipa', label: 'SEO en Arequipa' },

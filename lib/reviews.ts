@@ -136,9 +136,6 @@ export function buildRatingNodes(data: ReviewsData) {
       reviewCount: data.count,
       bestRating: 5,
       worstRating: 1,
-      // De dónde salen: son las reseñas verificadas del perfil de empresa de
-      // Google, no un contador propio.
-      itemReviewed: { '@id': 'https://3rcore.com/#organization' },
     },
     review: data.reviews.map((r) => ({
       '@type': 'Review',

@@ -1,17 +1,13 @@
 "use client";
 import { useState } from 'react';
+import { fotosColumna } from '../galeriaFotos';
 
 export default function Gallery() {
   const [selectedImg, setSelectedImg] = useState<string | null>(null);
-  const max = 24;
-
-  const images = Array.from({ length: max }, (_, i) => 
-    (i + 1).toString().padStart(2, '0')
-  );
-
-  const col1 = images.slice(0, 8);
-  const col2 = images.slice(8, 16);
-  const col3 = images.slice(16, 24);
+  // 3 columnas de 8 fotos cada una, repartidas desde la lista (ver galeriaFotos.ts)
+  const col1 = fotosColumna(0);
+  const col2 = fotosColumna(7);
+  const col3 = fotosColumna(14);
 
   // Añadimos isPaused a las propiedades del componente
   const Column = ({ imgs, direction, isPaused }: { imgs: string[], direction: 'up' | 'down', isPaused: boolean }) => {

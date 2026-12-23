@@ -1,17 +1,14 @@
 "use client";
 import { useState } from 'react';
+import { FOTOS_MOSAICO } from './galeriaFotos';
 
 export default function Gallery() {
   const [selectedImg, setSelectedImg] = useState<string | null>(null);
-  const max = 24;
-
-  const images = Array.from({ length: max }, (_, i) => 
-    (i + 1).toString().padStart(2, '0')
-  );
+  const images = FOTOS_MOSAICO;
 
   return (
     <main className="p-4 xl:p-2 ">
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-2 h-screen">
+      <div className="grid grid-cols-2 md:grid-cols-6 grid-flow-dense gap-2 h-screen">
         {images.map((name, index) => (
           <div 
             key={name}
@@ -25,10 +22,9 @@ export default function Gallery() {
               ${index === 7 ? 'md:col-span-2 md:row-span-2' : ''}
               ${index === 8 ? 'md:col-span-1 md:row-span-1' : ''}
               ${index === 13 ? 'md:col-span-1 md:row-span-2' : ''}
-              ${index === 14 ? 'md:col-span-3 md:row-span-2' : ''}
+              ${index === 14 ? 'md:col-span-2 md:row-span-2' : ''}
               ${index === 15 ? 'md:col-span-1 md:row-span-2' : ''}
               ${index === 17 ? 'md:col-span-1 md:row-span-2' : ''}
-              ${index === 19 ? 'md:col-span-1 md:row-span-2' : ''}
             `}
             onClick={() => setSelectedImg(name)}
           >

@@ -167,9 +167,12 @@ export const BLOG_SEO_OVERRIDES: Record<string, BlogSeoOverride> = {
   // pregunta si es gratis: se verificó en parafrasist.com (plan gratuito hasta
   // 5.000 caracteres y plan de pago). El title evita «Parafrasist: …», que Google recorta.
   'parafrasist-la-mejor-herramienta-para-resumir-textos': {
-    title: '¿Parafrasist es gratis? Qué hace, límites y alternativas 2026',
+    // 23-dic-2026. GSC 23-nov→20-dic: «parafrasist» 655 impr., pos. 9,0, CTR 0,46 %;
+    // «parafrasist gratis» 41 impr. El title anterior acababa en «2026» y caduca el 1-ene.
+    // Antes: '¿Parafrasist es gratis? Qué hace, límites y alternativas 2026'.
+    title: 'Cómo usar Parafrasist gratis: límites y 3 alternativas',
     description:
-      'Parafrasist tiene plan gratuito y de pago. Qué hace al resumir y parafrasear, cómo usarla sin plagio en la universidad, sus límites y alternativas en español.',
+      'Parafrasist tiene plan gratuito y de pago. Cómo usarla para resumir y parafrasear sin plagio, qué límites tiene y 3 alternativas si no te sirve.',
   },
   // 16-sep-2026. Search Console 28 d: 539 impresiones, posición 6,1, CTR 1,7 %,
   // 83 % desde móvil y repartidas por México, Colombia, Argentina, Chile y Perú
